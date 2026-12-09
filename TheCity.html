@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🌆 The City</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#202225;--sidebar:#2f3136;--side2:#292b2f;--panel:#36393f;--text:#dcddde;--muted:#9a9da3;--accent:#5865f2;--line:#42454a}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Arial,Helvetica,sans-serif;height:100vh;overflow:hidden}
+    button,input{font:inherit}button{cursor:pointer;border:0;border-radius:5px;padding:9px 13px;background:var(--accent);color:white}button:disabled{opacity:.55;cursor:not-allowed}
+    .hidden{display:none!important}.app{height:100vh;display:flex}.servers{width:68px;background:#202225;display:flex;align-items:center;flex-direction:column;padding:12px 0;gap:12px}
+    .server-icon{width:44px;height:44px;border-radius:15px;background:var(--accent);display:grid;place-items:center;font-weight:bold;font-size:19px;color:white}
+    .channels{width:235px;background:var(--sidebar);display:flex;flex-direction:column}.brand{height:54px;padding:16px;font-weight:bold;border-bottom:1px solid #25272b;box-shadow:0 1px 2px #17181a}
+    .channel-title{padding:22px 14px 8px;color:var(--muted);font-size:11px;font-weight:bold;letter-spacing:.08em}
+    .channel{margin:2px 9px;padding:8px 10px;border-radius:5px;color:var(--muted);cursor:pointer}.channel:hover{background:#36393f;color:var(--text)}.channel.active{background:#42464d;color:white}
+    .channel span{font-weight:bold;margin-right:7px}.user-panel{margin-top:auto;background:var(--side2);padding:10px;display:flex;align-items:center;gap:9px;min-height:66px}
+    .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#555;display:grid;place-items:center;font-weight:bold;color:white;flex:none}
+    .user-meta{min-width:0;flex:1}.display-name{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.credits{font-size:11px;color:var(--muted)}
+    .gear{background:transparent;color:var(--muted);padding:6px;font-size:18px}.main{min-width:0;flex:1;display:flex;flex-direction:column}.topbar{height:54px;border-bottom:1px solid #25272b;display:flex;align-items:center;padding:0 18px;font-weight:bold;box-shadow:0 1px 2px #17181a}
+    .topic{font-size:12px;color:var(--muted);font-weight:normal;margin-left:14px}.messages{flex:1;overflow-y:auto;padding:20px 22px}.empty{color:var(--muted);text-align:center;margin-top:20vh}
+    .message{display:flex;gap:12px;margin:0 0 18px}.message .avatar{width:40px;height:40px}.message-body{min-width:0}.message-head{display:flex;align-items:baseline;gap:8px}.message-head strong{color:white}.time{font-size:11px;color:var(--muted)}.message-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:3px}
+    .composer-wrap{padding:0 20px 22px}.composer{display:flex;gap:10px;background:#40444b;border-radius:8px;padding:9px}.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:5px}.composer button{padding:8px 17px}
+    
+.auth-screen{
+  height:100vh;
+  display:grid;
+  place-items:center;
+  background:#303136;
+  padding:20px;
+}.auth-card{
+  display:block;
+  box-sizing:border-box;
+  width:min(420px,calc(100vw - 40px));
+  min-height:457px;
+  background:#202225;
+  padding:40px;
+  border-radius:9px;
+  box-shadow:none;
+}
+.auth-card h1{
+  text-align:left;
+font-size:30px;
+  margin:0 0 10px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.auth-card .brand-icon{
+font-size:30px;
+  line-height:1;
+}
+
+.sub{
+  text-align:left;
+  color:#b9bbbe;
+font-size:14px;
+  margin:0 0 17px;
+  white-space:normal;
+}
+
+.auth-card h2{font-size:22px;  margin:0 0 14px;
+  color:#f2f3f5;
+}
+
+.field{
+  margin:9px 0;
+}
+
+.field label{
+  display:none;
+}
+
+.field input{
+  box-sizing:border-box;
+  width:100%;
+  padding:10px;
+  border:1px solid #3b3d42;
+  background:#1b1c1f;
+  border-radius:6px;
+  color:white;
+  outline:none;
+font-size:16px;
+  height:45px;
+}
+
+.field input:focus{
+  border-color:var(--accent);
+}
+
+.auth-card button{
+  box-sizing:border-box;
+  width:100%;
+  margin-top:2px;
+  height:39px;
+  padding:7px;
+font-size:15px;
+}
+
+.switch{
+  text-align:center;
+  color:#c7c9ce;
+font-size:14px;
+  margin-top:15px;
+}
+
+.switch a{
+  color:#b7c5ff;
+  cursor:pointer;
+}
+
+.status{
+  font-size:12px;
+  color:#f0a5a5;
+  min-height:17px;
+  margin-top:12px;
+  text-align:left;
+}
+    .modal-backdrop{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:20px;z-index:5}.modal{width:min(420px,100%);background:#36393f;padding:24px;border-radius:9px}.modal h2{margin:0 0 18px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.secondary{background:#4f545c}.small-note{font-size:12px;color:var(--muted);margin-top:8px}
+    @media(max-width:620px){.servers{display:none}.channels{width:155px}.brand{padding-left:12px}.messages{padding:15px 12px}.composer-wrap{padding:0 10px 12px}.topic{display:none}}
+  </style>
+</head>
+<body>
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <h1><span class="brand-icon">🌆</span> The City</h1><p class="sub">Your place to chat, hang out, and build communities.</p>
+      <h2 id="authHeading">Welcome back</h2>
+      <form id="authForm">
+        <div class="field"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="email" placeholder="Email address" required></div>
+        <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required></div>
+        <button id="authSubmit" type="submit">Log in</button>
+      </form>
+      <div class="switch"><span id="switchText">Need an account?</span> <a id="switchMode">Sign up</a></div>
+      <div id="authStatus" class="status"></div>
+    </div>
+  </section>
+  <section id="app" class="app hidden">
+    <aside class="servers"><div class="server-icon" title="The City">🌆</div></aside>
+    <aside class="channels">
+      <div class="brand">🌆 The City</div>
+      <div class="channel-title">TEXT CHANNELS</div>
+      <div class="channel active" data-channel="general"><span>#</span>general</div>
+      <div class="channel" data-channel="memes"><span>#</span>memes</div>
+      <div class="channel" data-channel="gaming"><span>#</span>gaming</div>
+      <div class="user-panel">
+        <img id="myAvatar" class="avatar hidden" alt="">
+        <div id="myAvatarFallback" class="avatar">?</div>
+        <div class="user-meta"><div id="myName" class="display-name">Loading...</div><div class="credits"><span id="myCredits">10,000</span> upload credits</div></div>
+        <button class="gear" id="settingsBtn" title="Profile settings">⚙</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><span id="channelHeading"># general</span><span class="topic">Welcome to The City.</span></header>
+      <div id="messages" class="messages"><div class="empty">Welcome to #general. Start the conversation!</div></div>
+      <div class="composer-wrap"><form id="messageForm" class="composer"><input id="messageInput" maxlength="2000" placeholder="Message #general" autocomplete="off"><button type="submit">Send</button></form></div>
+    </main>
+  </section>
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>Your profile</h2>
+      <div class="field"><label for="displayNameInput">DISPLAY NAME</label><input id="displayNameInput" maxlength="32" placeholder="Display name"></div>
+      <div class="field"><label for="avatarInput">PROFILE AVATAR</label><input id="avatarInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div>
+      <div class="small-note">Avatar uploads use 1 credit per KB (rounded up). You have <strong id="modalCredits">10,000</strong> credits.</div>
+      <div class="modal-actions"><button id="logoutBtn" class="secondary">Log Out</button><button id="cancelSettings" class="secondary">Cancel</button><button id="saveProfile">Save</button></div>
+      <div id="settingsStatus" class="status"></div>
+    </div>
+  </div>
+  <script>
+    const SUPABASE_URL = "https://ygqpnqdbxlzvsoqhkjlr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Wg0EWmx6E017E9fW0-8Pvw_Cfbju2Vu";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let user = null, profile = null, currentChannel = "general", messageChannel = null, authMode = "login", loadingMessages = false;
+    const $ = id => document.getElementById(id);
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const initials = name => (name || "?").trim().slice(0,1).toUpperCase();
+    function setAuthStatus(text){$("authStatus").textContent=text}
+    function setSettingsStatus(text){$("settingsStatus").textContent=text}
+    function setAuthMode(mode){authMode=mode;$("authSubmit").textContent=mode==="login"?"Log in":"Sign up";$("authHeading").textContent=mode==="login"?"Welcome back":"Create an account";$("switchText").textContent=mode==="login"?"Need an account?":"Already have an account?";$("switchMode").textContent=mode==="login"?"Sign up":"Log in";$("password").autocomplete=mode==="login"?"current-password":"new-password";setAuthStatus("")}
+    $("switchMode").onclick=()=>setAuthMode(authMode==="login"?"register":"login");
+    $("authForm").onsubmit=async e=>{
+      e.preventDefault();setAuthStatus("Please wait...");$("authSubmit").disabled=true;
+      const email=$("email").value.trim(),password=$("password").value;
+      try{
+        if(authMode==="register"){
+          const {data,error}=await db.auth.signUp({email,password});
+          if(error)throw error;
+          if(data.session){await enterApp(data.user)}else{setAuthStatus("Account created. Check your email to confirm, then log in.");}
+        }else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await enterApp(data.user)}
+      }catch(err){setAuthStatus(err.message||"Something went wrong.")}finally{$("authSubmit").disabled=false}
+    };
+    async function enterApp(currentUser){
+      user=currentUser;$("authScreen").classList.add("hidden");$("app").classList.remove("hidden");
+      const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
+      if(error){setAuthStatus(error.message);return}
+      profile=data;renderProfile();await loadMessages();subscribeMessages();
+    }
+    function renderProfile(){
+      $("myName").textContent=profile.display_name||user.email.split("@")[0];
+      $("myCredits").textContent=Number(profile.upload_credits).toLocaleString();
+      $("modalCredits").textContent=Number(profile.upload_credits).toLocaleString();
+      $("displayNameInput").value=profile.display_name||"";
+      if(profile.avatar_url){$("myAvatar").src=profile.avatar_url;$("myAvatar").classList.remove("hidden");$("myAvatarFallback").classList.add("hidden")}
+      else{$("myAvatar").classList.add("hidden");$("myAvatarFallback").classList.remove("hidden");$("myAvatarFallback").textContent=initials(profile.display_name)}
+    }
+    async function loadMessages(){
+      if(loadingMessages)return;loadingMessages=true;$("messages").innerHTML="";
+      const {data,error}=await db.from("messages").select("id,channel,content,created_at,user_id,profiles(display_name,avatar_url)").eq("channel",currentChannel).order("created_at",{ascending:true}).limit(100);
+      loadingMessages=false;if(error){$("messages").innerHTML='<div class="empty">Could not load messages: '+escapeHTML(error.message)+'</div>';return}
+      if(!data.length){$("messages").innerHTML='<div class="empty">Welcome to #'+currentChannel+'. Start the conversation!</div>';return}
+      data.forEach(addMessage);scrollMessages();
+    }
+    function addMessage(m){
+      const empty=$("messages").querySelector(".empty");if(empty)empty.remove();
+      const p=m.profiles||{},name=p.display_name||"Unknown user",time=new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+      const row=document.createElement("div");row.className="message";
+      const avatar=p.avatar_url?'<img class="avatar" src="'+escapeHTML(p.avatar_url)+'" alt="">':'<div class="avatar">'+escapeHTML(initials(name))+'</div>';
+      row.innerHTML=avatar+'<div class="message-body"><div class="message-head"><strong>'+escapeHTML(name)+'</strong><span class="time">'+escapeHTML(time)+'</span></div><div class="message-text">'+escapeHTML(m.content)+'</div></div>';
+      row.dataset.id=m.id;$("messages").appendChild(row);
+    }
+    function scrollMessages(){$("messages").scrollTop=$("messages").scrollHeight}
+    function subscribeMessages(){
+      if(messageChannel)db.removeChannel(messageChannel);
+      messageChannel=db.channel("city-"+currentChannel).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"channel=eq."+currentChannel},async payload=>{
+        const {data}=await db.from("messages").select("id,channel,content,created_at,user_id,profiles(display_name,avatar_url)").eq("id",payload.new.id).single();
+        if(data)addMessage(data);scrollMessages();
+      }).subscribe();
+    }
+    document.querySelectorAll(".channel").forEach(el=>el.onclick=async()=>{
+      if(el.dataset.channel===currentChannel)return;document.querySelector(".channel.active").classList.remove("active");el.classList.add("active");currentChannel=el.dataset.channel;$("channelHeading").textContent="# "+currentChannel;$("messageInput").placeholder="Message #"+currentChannel;await loadMessages();subscribeMessages();
+    });
+    $("messageForm").onsubmit=async e=>{
+      e.preventDefault();const content=$("messageInput").value.trim();if(!content)return;
+      const button=$("messageForm").querySelector("button");button.disabled=true;
+      const {error}=await db.from("messages").insert({channel:currentChannel,content,user_id:user.id});
+      button.disabled=false;if(error){alert("Message failed: "+error.message);return}$("messageInput").value="";
+    };
+    $("settingsBtn").onclick=()=>{$("settingsModal").classList.remove("hidden");setSettingsStatus("")};
+    $("cancelSettings").onclick=()=>{$("settingsModal").classList.add("hidden");$("avatarInput").value=""};
+    $("saveProfile").onclick=async()=>{
+      setSettingsStatus("Saving...");$("saveProfile").disabled=true;
+      try{
+        const display_name=$("displayNameInput").value.trim();if(!display_name)throw new Error("Please enter a display name.");
+        let avatar_url=profile.avatar_url,credits=Number(profile.upload_credits);
+        const file=$("avatarInput").files[0];
+        if(file){
+          if(!["image/png","image/jpeg","image/gif","image/webp"].includes(file.type))throw new Error("Choose a PNG, JPG, GIF or WebP image.");
+          if(file.size>5*1024*1024)throw new Error("Avatar must be 5 MB or smaller.");
+          const cost=Math.ceil(file.size/1024);if(cost>credits)throw new Error("Not enough upload credits.");
+          const ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"png",path=user.id+"/avatar-"+Date.now()+"."+ext;
+          const {error:uploadError}=await db.storage.from("city-avatars").upload(path,file,{upsert:true,contentType:file.type});if(uploadError)throw uploadError;
+          const {data}=db.storage.from("city-avatars").getPublicUrl(path);avatar_url=data.publicUrl;credits-=cost;
+        }
+        const {data,error}=await db.from("profiles").update({display_name,avatar_url,upload_credits:credits}).eq("id",user.id).select().single();if(error)throw error;
+        profile=data;renderProfile();$("settingsModal").classList.add("hidden");$("avatarInput").value="";
+      }catch(err){setSettingsStatus(err.message||"Could not save profile.")}finally{$("saveProfile").disabled=false}
+    };
+    $("logoutBtn").onclick=async()=>{await db.auth.signOut();if(messageChannel)db.removeChannel(messageChannel);user=null;profile=null;$("app").classList.add("hidden");$("authScreen").classList.remove("hidden");$("settingsModal").classList.add("hidden");setAuthMode("login")};
+    db.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session.user)});
+    db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&!user&&session)enterApp(session.user)});
+  </script>
+</body>
+</html>
